@@ -14,12 +14,19 @@ declare(strict_types=1);
 namespace Orbitale\Bundle\CmsBundle\Tests\Fixtures\TestBundle\Entity;
 
 use Orbitale\Bundle\CmsBundle\Entity\Page as BasePage;
+use Doctrine\ORM\Mapping as ORM;
+use Orbitale\Bundle\CmsBundle\Repository\PageRepository;
 
+#[ORM\Table(name: 'orbitale_cms_pages')]
+#[ORM\Entity(repositoryClass: PageRepository::class)]
 class Page extends BasePage
 {
     /**
      * @var int
      */
+    #[ORM\Column(name: 'id', type: 'integer')]
+    #[ORM\Id]
+    #[ORM\GeneratedValue(strategy: 'AUTO')]
     protected $id;
 
     /**

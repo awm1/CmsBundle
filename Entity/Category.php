@@ -15,33 +15,64 @@ namespace Orbitale\Bundle\CmsBundle\Entity;
 
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\ORM\Event\PreRemoveEventArgs;
+use Doctrine\ORM\Mapping as ORM;
+use Orbitale\Bundle\CmsBundle\Repository\CategoryRepository;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\String\Slugger\AsciiSlugger;
+use Symfony\Component\Validator\Constraints as Assert;
 
+#[UniqueEntity('slug')]
+#[ORM\HasLifecycleCallbacks]
+#[ORM\MappedSuperclass(repositoryClass: CategoryRepository::class)]
 abstract class Category
 {
     /**
-     * @var string
+     * @return int|string
      */
+    abstract public function getId();
+
+    /**
+     * @var string
+     *
+     *
+     */
+    #[ORM\Column(name: 'name', type: 'string', length: 255)]
+    #[Assert\Type('string')]
+    #[Assert\NotBlank]
     protected $name;
 
     /**
      * @var string
+     *
+     *
      */
+    #[ORM\Column(name: 'slug', type: 'string', length: 255, unique: true)]
+    #[Assert\Type('string')]
+    #[Assert\NotBlank]
     protected $slug;
 
     /**
      * @var string
+     *
+     *
      */
+    #[ORM\Column(name: 'description', type: 'text', nullable: true)]
+    #[Assert\Type('string')]
     protected $description;
 
     /**
      * @var bool
+     *
+     *
      */
+    #[ORM\Column(name: 'enabled', type: 'boolean')]
+    #[Assert\Type('bool')]
     protected $enabled = false;
 
     /**
      * @var Category
      */
+    #[Assert\Type(Category::class)]
     protected $parent;
 
     /**
@@ -191,6 +222,8 @@ abstract class Category
         return \trim($tree, $separator);
     }
 
+    #[ORM\PrePersist]
+    #[ORM\PreUpdate]
     public function updateSlug(): void
     {
         if (!$this->slug) {
@@ -198,6 +231,7 @@ abstract class Category
         }
     }
 
+    #[ORM\PreRemove]
     public function onRemove(PreRemoveEventArgs $event): void
     {
         $em = $event->getObjectManager();
